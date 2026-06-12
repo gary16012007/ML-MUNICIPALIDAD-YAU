@@ -1,0 +1,320 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="container-fluid">
+  <div class="card shadow-sm border-0 rounded-3 p-4 mb-4">
+  <!-- Encabezado: título, descripción y acción -->
+  <div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+      <h2 class="mb-1">Listado de trámites</h2>
+      <p class="text-muted small mb-0">Panel de control — expide y prioriza trámites usando el sistema ML.</p>
+    </div>
+    <div>
+      <a href="{{ url_for('registrar') }}" class="btn btn-primary shadow-sm">+ Nuevo trámite</a>
+    </div>
+  </div>
+
+  <!-- KPIs sofisticados: borde en la izquierda y fondo claro -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card shadow-sm">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small text-muted">Total Registrados</div>
+            <div class="fs-4 fw-bold">{{ total_tramites if total_tramites is defined else (tramites|length) }}</div>
+          </div>
+          <div class="text-end">
+            <i class="bi bi-folder2-open fs-3 text-muted"></i>
+          </div>
+        </div>
+        <div class="border-start border-4 border-primary"></div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small text-muted">Riesgo Alto</div>
+            <div class="fs-4 fw-bold text-danger">{{ riesgo_alto if riesgo_alto is defined else 0 }}</div>
+          </div>
+          <div class="text-end">
+            <i class="bi bi-exclamation-triangle fs-3 text-muted"></i>
+          </div>
+        </div>
+        <div class="border-start border-4 border-danger"></div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small text-muted">Riesgo Bajo / Medio</div>
+            <div class="fs-4 fw-bold text-success">{{ (riesgo_bajo + riesgo_medio) if (riesgo_bajo is defined and riesgo_medio is defined) else 0 }}</div>
+          </div>
+          <div class="text-end">
+            <i class="bi bi-check-circle fs-3 text-muted"></i>
+          </div>
+        </div>
+        <div class="border-start border-4 border-success"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Buscador + filtros (alineados en una sola línea) -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div class="input-group" style="max-width: 420px;">
+          <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+          <input type="text" id="input-busqueda" class="form-control border-start-0" placeholder="Buscar por DNI o nombre..." value="{{ request.args.get('search', '') }}">
+          <button class="btn btn-primary px-3" type="button" id="btn-buscar">Buscar</button>
+      </div>
+
+      <div class="bg-light p-1 rounded-3 d-flex gap-1 align-items-center">
+          <button class="btn btn-sm btn-light px-3 active" id="tab-todos">Todos</button>
+          <button class="btn btn-sm text-danger px-3" id="tab-alto">Riesgo Alto 🔴</button>
+          <button class="btn btn-sm text-warning px-3" id="tab-medio">Riesgo Medio 🟡</button>
+          <button class="btn btn-sm text-success px-3" id="tab-bajo">Riesgo Bajo 🟢</button>
+      </div>
+  </div>
+
+  <!-- Tabla compacta: ID numérico y dropdown de acción con modal incluido -->
+  <div class="table-responsive rounded-3 shadow-sm bg-white border border-light-subtle">
+    <table class="table table-hover align-middle mb-0" style="min-width: 1000px;">
+      <thead class="table-light text-uppercase fs-7 text-secondary tracking-wider border-bottom border-light-subtle">
+        <tr>
+          <th scope="col" class="ps-4 py-3" style="width: 8%">ID</th>
+          <th scope="col" class="py-3" style="width: 30%">Ciudadano</th>
+          <th scope="col" class="py-3" style="width: 22%">Tipo / Área</th>
+          <th scope="col" class="text-center py-3" style="width: 12%">Riesgo / Prioridad</th>
+          <th scope="col" class="text-center py-3" style="width: 12%">Estado</th>
+          <th scope="col" class="py-3" style="width: 16%">Fecha</th>
+          <th scope="col" class="text-center pe-4 py-3" style="width: 10%">Acción</th>
+        </tr>
+      </thead>
+      <tbody class="border-top-0 fs-6">
+        {% for tramite in tramites %}
+        {% set nombre = (tramite.nombres if (tramite is mapping and 'nombres' in tramite) else (tramite[9] if (tramite|length > 9) else (tramite.nombres if hasattr(tramite,'nombres') else ''))) %}
+        {% set dni = (tramite.dni if (tramite is mapping and 'dni' in tramite) else (tramite[2] if (tramite|length > 2) else (tramite.dni if hasattr(tramite,'dni') else ''))) %}
+        {% set tipo = (tramite.tipo_tramite if (tramite is mapping and 'tipo_tramite' in tramite) else (tramite[1] if (tramite|length > 1) else (tramite.tipo_tramite if hasattr(tramite,'tipo_tramite') else ''))) %}
+        {% set area = (tramite.area if (tramite is mapping and 'area' in tramite) else (tramite[3] if (tramite|length > 3) else (tramite.area if hasattr(tramite,'area') else ''))) %}
+        {% set riesgo = (tramite.riesgo_retraso if (tramite is mapping and 'riesgo_retraso' in tramite) else (tramite[4] if (tramite|length > 4) else (tramite.riesgo_retraso if hasattr(tramite,'riesgo_retraso') else ''))) %}
+        {% set prioridad = (tramite.prioridad if (tramite is mapping and 'prioridad' in tramite) else (tramite[5] if (tramite|length > 5) else (tramite.prioridad if hasattr(tramite,'prioridad') else ''))) %}
+        {% set estado = (tramite.estado if (tramite is mapping and 'estado' in tramite) else (tramite[6] if (tramite|length > 6) else (tramite.estado if hasattr(tramite,'estado') else ''))) %}
+        {% set fecha = (tramite.fecha_registro if (tramite is mapping and 'fecha_registro' in tramite) else (tramite[7] if (tramite|length > 7) else (tramite.fecha_registro if hasattr(tramite,'fecha_registro') else None))) %}
+        <tr class="align-middle fila-tramite{% if riesgo == 'Alto' %} alto{% endif %}">
+          <td class="ps-4 py-3 text-start">
+            {{ tramite.id }}
+          </td>
+
+          <td class="py-3">
+            <div class="d-flex flex-column">
+              <span class="fw-semibold text-dark text-capitalize">{{ nombre }}</span>
+              <small class="text-muted fs-7">DNI: {{ dni }}</small>
+            </div>
+          </td>
+
+          <td class="py-3">
+            <div class="d-flex flex-column">
+              <span class="text-body fw-medium text-truncate" style="max-width: 240px;" title="{{ tipo }}">{{ tipo }}</span>
+              <small class="text-secondary-emphasis d-flex align-items-center gap-1 mt-0.5" style="font-size: 0.8rem;"><i class="bi bi-geo-alt text-muted"></i> {{ area }}</small>
+            </div>
+          </td>
+
+          <td class="text-center py-3">
+            <div class="d-flex flex-column align-items-center gap-1 celda-riesgo">
+              {% if riesgo|lower == 'alto' %}
+                <span class="badge bg-danger-subtle text-danger rounded-pill px-2.5 py-1 fw-bold" style="font-size:0.75rem;">Alto</span>
+              {% elif riesgo|lower == 'medio' %}
+                <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-2.5 py-1 fw-bold" style="font-size:0.75rem;">Medio</span>
+              {% else %}
+                <span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1 fw-bold" style="font-size:0.75rem;">Bajo</span>
+              {% endif %}
+              <small class="text-muted fw-normal" style="font-size:0.75rem;">P: {{ prioridad }}</small>
+            </div>
+          </td>
+
+          <td class="text-center py-3">
+            {% if estado|lower == 'registrado' %}
+              <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle rounded-pill px-3 py-1 fw-semibold small">Registrado</span>
+            {% elif estado|lower in ['en revisión','en revision','en proceso','en revision'] %}
+              <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-3 py-1 fw-semibold small">En Revisión</span>
+            {% elif estado|lower == 'observado' %}
+              <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1 fw-semibold small">Observado</span>
+            {% else %}
+              <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-3 py-1 fw-semibold small">{{ estado }}</span>
+            {% endif %}
+          </td>
+
+          <td class="py-3">
+            <span class="text-secondary-emphasis small d-block fw-medium">{{ fecha[:10] if fecha else '---' }}</span>
+            <small class="text-muted d-block" style="font-size:0.75rem;">{{ fecha[11:19] if fecha and fecha|length > 10 else '' }}</small>
+          </td>
+
+          <td class="px-3 py-2 text-end align-middle">
+            <div class="dropdown">
+              <button class="btn btn-link text-secondary p-0 fs-5" type="button" id="dropdownMenu{{ tramite.id }}" data-bs-toggle="dropdown" data-bs-boundary="viewport" aria-expanded="false">
+                <i class="bi bi-three-dots-vertical"></i>
+              </button>
+              <div class="dropdown-menu dropdown-menu-end shadow bg-white rounded z-50 p-1" role="menu" aria-orientation="vertical">
+                <a class="dropdown-item d-flex align-items-center gap-2 py-2" role="menuitem" href="/tramite/{{ tramite.id }}">
+                  <i class="bi bi-eye text-muted"></i>
+                  <span>Ver Detalles</span>
+                </a>
+
+                <button
+                  type="button"
+                  class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger"
+                  role="menuitem"
+                  data-bs-toggle="modal"
+                  data-bs-target="#modalEliminar"
+                  data-tramite-id="{{ tramite.id }}"
+                  data-tramite-nombre="{{ nombre }}"
+                  data-eliminar-url="{{ url_for('eliminar_tramite', id=tramite.id) }}"
+                >
+                  <i class="bi bi-trash-fill text-danger"></i>
+                  <span>Eliminar</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- modal trigger uses shared modal below -->
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Modal de eliminación reutilizable (fuera del bucle) -->
+  <div class="modal fade" id="modalEliminar" tabindex="-1" aria-labelledby="modalEliminarLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalEliminarLabel">Confirmar eliminación</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          ¿Desea eliminar permanentemente el trámite <strong id="modalEliminarId">-</strong> del ciudadano <strong id="modalEliminarNombre">-</strong>? Esta acción no se puede deshacer.
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+          <form id="formEliminar" action="#" method="POST" class="d-inline">
+            <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- Estilos adicionales y script de filtrado -->
+<style>
+  .fila-tramite { transition: background-color 0.18s ease; }
+  .fila-tramite:hover { background-color: #f8f9fa; }
+  .fila-tramite.alto { background-color: #fff1f0; }
+  thead.table-light th { border-bottom: none; }
+  table.table td, table.table th { padding-top: .85rem; padding-bottom: .85rem; }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // elementos
+  const tabs = {
+    todos: document.getElementById('tab-todos'),
+    alto: document.getElementById('tab-alto'),
+    medio: document.getElementById('tab-medio'),
+    bajo: document.getElementById('tab-bajo'),
+  };
+  const btns = Object.values(tabs).filter(Boolean);
+  const inputBusqueda = document.getElementById('input-busqueda');
+  const btnBuscar = document.getElementById('btn-buscar');
+
+  let prioridadSeleccionada = 'Todos';
+  let textoBuscado = inputBusqueda ? inputBusqueda.value.trim() : '';
+
+  function normalizar(s){ return (s||'').toString().trim().toLowerCase(); }
+
+  function setActiveButton(activeBtn){
+    btns.forEach(b => {
+      if(!b) return;
+      // quitar estado visual
+      b.classList.remove('btn-primary');
+      b.classList.remove('text-white');
+      // asegurar estilo base
+      b.classList.add('btn-light');
+    });
+    if(activeBtn){
+      activeBtn.classList.remove('btn-light');
+      activeBtn.classList.add('btn-primary','text-white');
+    }
+  }
+
+  function filaCumplePrioridad(fila){
+    if(prioridadSeleccionada === 'Todos') return true;
+    const cel = fila.querySelector('.celda-riesgo');
+    const texto = normalizar(cel ? cel.textContent : '');
+    return texto.indexOf(prioridadSeleccionada.toLowerCase()) !== -1;
+  }
+
+  function filaCumpleBusqueda(fila){
+    if(!textoBuscado) return true;
+    const cel = fila.querySelector('.celda-ciudadano');
+    const contenido = normalizar(cel ? cel.textContent : '');
+    return contenido.indexOf(normalizar(textoBuscado)) !== -1;
+  }
+
+  function aplicarFiltros(){
+    const filas = document.querySelectorAll('.fila-tramite');
+    filas.forEach(fila => {
+      const visible = filaCumplePrioridad(fila) && filaCumpleBusqueda(fila);
+      fila.style.display = visible ? '' : 'none';
+    });
+  }
+
+  // eventos tabs
+  if(tabs.todos) tabs.todos.addEventListener('click', () => { prioridadSeleccionada='Todos'; setActiveButton(tabs.todos); aplicarFiltros(); });
+  if(tabs.alto)  tabs.alto.addEventListener('click',  () => { prioridadSeleccionada='Alto';  setActiveButton(tabs.alto);  aplicarFiltros(); });
+  if(tabs.medio) tabs.medio.addEventListener('click', () => { prioridadSeleccionada='Medio'; setActiveButton(tabs.medio); aplicarFiltros(); });
+  if(tabs.bajo)  tabs.bajo.addEventListener('click',  () => { prioridadSeleccionada='Bajo';  setActiveButton(tabs.bajo);  aplicarFiltros(); });
+
+  // búsqueda en tiempo real
+  if(inputBusqueda){
+    inputBusqueda.addEventListener('input', (e) => {
+      textoBuscado = e.target.value || '';
+      aplicarFiltros();
+    });
+  }
+
+  if(btnBuscar){
+    btnBuscar.addEventListener('click', () => {
+      textoBuscado = inputBusqueda ? inputBusqueda.value || '' : '';
+      aplicarFiltros();
+    });
+  }
+
+  // inicializar visual
+  setActiveButton(tabs.todos || null);
+  aplicarFiltros();
+
+  // Modal de eliminación reutilizable: rellenar contenido y acción al abrir
+  const eliminarModalEl = document.getElementById('modalEliminar');
+  if (eliminarModalEl) {
+    eliminarModalEl.addEventListener('show.bs.modal', function (event) {
+      const button = event.relatedTarget;
+      if (!button) return;
+      const tramiteId = button.getAttribute('data-tramite-id') || '-';
+      const tramiteNombre = button.getAttribute('data-tramite-nombre') || '-';
+      const eliminarUrl = button.getAttribute('data-eliminar-url') || '#';
+      const modalIdEl = eliminarModalEl.querySelector('#modalEliminarId');
+      const modalNombreEl = eliminarModalEl.querySelector('#modalEliminarNombre');
+      const formEliminar = document.getElementById('formEliminar');
+      if (modalIdEl) modalIdEl.textContent = tramiteId;
+      if (modalNombreEl) modalNombreEl.textContent = tramiteNombre;
+      if (formEliminar) formEliminar.action = eliminarUrl;
+    });
+  }
+});
+</script>
+
+{% endblock %}

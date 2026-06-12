@@ -1,0 +1,199 @@
+{% extends "layout.html" %}
+{% block content %}
+{% set riesgo = tramite.riesgo_retraso %}
+{% if riesgo == 'Alto' %}
+    {% set borde_riesgo = 'border-danger' %}
+    {% set badge_riesgo = 'bg-danger' %}
+    {% set texto_riesgo = 'text-danger' %}
+{% elif riesgo == 'Medio' %}
+    {% set borde_riesgo = 'border-warning' %}
+    {% set badge_riesgo = 'bg-warning text-dark' %}
+    {% set texto_riesgo = 'text-warning' %}
+{% elif riesgo == 'Bajo' %}
+    {% set borde_riesgo = 'border-success' %}
+    {% set badge_riesgo = 'bg-success' %}
+    {% set texto_riesgo = 'text-success' %}
+{% else %}
+    {% set borde_riesgo = 'border-secondary' %}
+    {% set badge_riesgo = 'bg-secondary' %}
+    {% set texto_riesgo = 'text-secondary' %}
+{% endif %}
+
+<section class="mb-4">
+    <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+        <div>
+            <h2 class="mb-1">Expediente N°: {{ tramite.codigo }}</h2>
+            <p class="text-muted mb-0">Expediente Digital Inteligente con evaluación predictiva y trazabilidad municipal.</p>
+        </div>
+    </div>
+</section>
+
+<section class="row">
+    <div class="col-md-7 mb-4">
+        <div class="card border-0 shadow-sm rounded-3 overflow-hidden mb-4">
+            <div class="p-4 p-md-5">
+                <h5 class="fw-bold text-dark mb-4 d-flex align-items-center gap-2"><i class="bi bi-file-earmark-text text-primary"></i> Información General del Expediente</h5>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <small class="text-muted text-uppercase fw-semibold tracking-wider mb-1">Código</small>
+                        <div>
+                            <code class="bg-light px-2 py-1 rounded text-primary fw-bold font-monospace" style="font-size: 0.95rem;">{{ tramite.codigo }}</code>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <small class="text-muted text-uppercase fw-semibold tracking-wider mb-1">Fecha de registro</small>
+                        <div class="fs-6 text-dark fw-medium">{{ tramite.fecha_registro }}</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <small class="text-muted text-uppercase fw-semibold tracking-wider mb-1">Ciudadano</small>
+                        <div class="fs-6 text-dark fw-medium">{{ tramite.nombres }}</div>
+                        <div class="small text-muted">DNI: {{ tramite.dni }}</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <small class="text-muted text-uppercase fw-semibold tracking-wider mb-1">Área / Oficina</small>
+                        <div class="fs-6 text-dark fw-medium">{{ tramite.area }}</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <small class="text-muted text-uppercase fw-semibold tracking-wider mb-1">Tipo de trámite</small>
+                        <div class="fs-6 text-dark fw-medium">{{ tramite.tipo_tramite }}</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <small class="text-muted text-uppercase fw-semibold tracking-wider mb-1">Documentos</small>
+                        <div class="fs-6 text-dark fw-medium">{{ tramite.documentos_completos }}</div>
+                    </div>
+
+                    <div class="col-12">
+                        <small class="text-muted text-uppercase fw-semibold tracking-wider mb-1">Asunto / Descripción</small>
+                        <div class="p-3 bg-white border rounded-2" style="background: rgba(0,0,0,0.02);">
+                            <p class="mb-0 text-dark">{{ tramite.observaciones or '—' }}</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <small class="text-muted text-uppercase fw-semibold tracking-wider mb-1">Riesgo</small>
+                        <div class="mt-1">
+                            {% if tramite.riesgo_retraso == 'Alto' %}
+                                <span class="bg-danger-subtle text-danger rounded-pill px-3 py-1 fw-bold small">Alto</span>
+                            {% elif tramite.riesgo_retraso == 'Medio' %}
+                                <span class="bg-warning-subtle text-warning rounded-pill px-3 py-1 fw-bold small">Medio</span>
+                            {% elif tramite.riesgo_retraso == 'Bajo' %}
+                                <span class="bg-success-subtle text-success rounded-pill px-3 py-1 fw-bold small">Bajo</span>
+                            {% else %}
+                                <span class="bg-secondary-subtle text-secondary rounded-pill px-3 py-1 fw-bold small">{{ tramite.riesgo_retraso }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <small class="text-muted text-uppercase fw-semibold tracking-wider mb-1">Prioridad</small>
+                        <div class="mt-1">
+                            <span class="bg-info-subtle text-info rounded-pill px-3 py-1 fw-bold small">{{ tramite.prioridad }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="d-flex align-items-center justify-content-between bg-light-subtle px-3 py-2.5 rounded-2 mb-3 border-start border-primary border-3">
+                <h6 class="fw-bold text-secondary text-uppercase m-0 tracking-wider small d-flex align-items-center gap-2">
+                    <i class="bi bi-clock-history text-primary"></i>
+                    Historial del Trámite
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if historial %}
+                    <ul class="timeline mb-0">
+                        {% for h in historial %}
+                        <li>
+                            <strong>{{ h.fecha }}</strong><br>
+                            Estado: {{ h.estado_anterior or 'Inicio' }} → {{ h.estado_nuevo }}<br>
+                            <small>{{ h.comentario or 'Sin comentario' }}</small>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted mb-0">No hay historial registrado para este expediente.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5 mb-4">
+        <div class="card shadow-sm border-start border-4 {{ borde_riesgo }} mb-4">
+            <div class="card-header bg-white fw-semibold">
+                <i class="bi bi-cpu-fill me-1 {{ texto_riesgo }}"></i>
+                Panel de Inteligencia Artificial
+            </div>
+            <div class="card-body">
+                <span class="badge {{ badge_riesgo }} fs-6 mb-3">Prioridad {{ tramite.prioridad }} · Riesgo {{ riesgo }}</span>
+                <p class="mb-3">
+                    🤖 <strong>Estado de Priorización:</strong> Este expediente ha sido evaluado por el modelo predictivo.
+                    Presenta una prioridad de atención <strong>{{ tramite.prioridad }}</strong> para mitigar cuellos de botella
+                    en la Municipalidad de Yau.
+                </p>
+                <div class="bg-light rounded-3 p-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Probabilidad estimada</span>
+                        <strong>{{ '%.2f'|format(tramite.probabilidad * 100) }}%</strong>
+                    </div>
+                    <div class="progress" role="progressbar" aria-label="Probabilidad de retraso" aria-valuenow="{{ '%.0f'|format(tramite.probabilidad * 100) }}" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar {% if riesgo == 'Alto' %}bg-danger{% elif riesgo == 'Medio' %}bg-warning{% elif riesgo == 'Bajo' %}bg-success{% else %}bg-secondary{% endif %}" style="width: {{ '%.0f'|format(tramite.probabilidad * 100) }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-3 mb-4">
+            <div class="card-header bg-white">
+                <h6 class="fw-bold text-dark mb-3"><i class="bi bi-arrow-left-right text-primary me-2"></i>Actualizar Estado del Trámite</h6>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('cambiar_estado', tramite_id=tramite.id) }}">
+                    <label class="form-label fw-semibold">Nuevo estado</label>
+                    <div class="input-group input-group-sm mb-3">
+                        <span class="input-group-text bg-white border-1"><i class="bi bi-activity text-muted"></i></span>
+                        <select class="form-select form-select-sm" name="estado" required>
+                            {% for item in estados %}
+                                <option value="{{ item }}" {% if item == tramite.estado %}selected{% endif %}>{{ item }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <label class="form-label fw-semibold">Comentario u observación</label>
+                    <textarea class="form-control small mb-3" name="comentario" rows="3" placeholder="Escribe una observación interna sobre el cambio de estado..." style="max-height:6rem;">{{ tramite.observaciones or '' }}</textarea>
+
+                    <button type="submit" class="btn btn-primary btn-sm w-100 d-flex align-items-center justify-content-center gap-2 py-2 fw-medium rounded-2">
+                        <i class="bi bi-check-circle-fill"></i> Registrar nuevo estado
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="card shadow-sm">
+    <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
+        <div>
+            <h3 class="h5 mb-1">Acciones de Gestión</h3>
+            <p class="text-muted mb-0">Herramientas rápidas para administrar el expediente digital.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <button class="btn btn-sm btn-outline-secondary" type="button" onclick="window.print()">
+                <i class="bi bi-printer me-1"></i>
+                Imprimir Ficha
+            </button>
+            <a class="btn btn-sm btn-outline-dark" href="/">
+                <i class="bi bi-arrow-left me-1"></i>
+                Volver al Listado
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="card">
+    <div class="position-relative pb-2 mb-4">
+        <h5 class="fw-bold text-dark m-0 d-flex align-items-center gap-2 fs-5">
+            <i class="bi bi-pencil-square text-primary fs-5"></i>
+            Editar trámite
+        </h5>
+        <div class="position-absolute bottom-0 start-0 bg-primary rounded" style="width:56px;height:4px;margin-bottom:-1px;"></div>
+    </div>
+
+    <form method="post" class="form-grid">
+        <input type="hidden" name="tramite_id" value="{{ tramite['id'] }}">
+
+        <div class="position-relative pb-2 mb-3">
+            <h6 class="fw-bold text-dark m-0 d-flex align-items-center gap-2 fs-6">
+                <i class="bi bi-person-vcard text-primary fs-5"></i>
+                Datos del ciudadano
+            </h6>
+            <div class="position-absolute bottom-0 start-0 bg-primary rounded" style="width:56px;height:3px;margin-bottom:-1px;"></div>
+        </div>
+        <label>DNI
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-card-heading"></i></span>
+                <input type="text" class="form-control" name="dni" required maxlength="8" minlength="8" pattern="[0-9]*" inputmode="numeric" placeholder="Ej. 71234567" value="{{ ciudadano.dni }}">
+            </div>
+        </label>
+        <label>Nombres y apellidos
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                <input type="text" class="form-control" name="nombres" required placeholder="Ej. Juan Pérez Silva" value="{{ ciudadano.nombres }}">
+            </div>
+        </label>
+        <label>Teléfono
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                <input type="text" class="form-control" name="telefono" placeholder="Ej. 999999999" value="{{ ciudadano.telefono }}">
+            </div>
+        </label>
+        <label>Correo
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                <input type="email" class="form-control" name="correo" placeholder="ciudadano@correo.com" value="{{ ciudadano.correo }}">
+            </div>
+        </label>
+        <label class="full">Dirección
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                <input type="text" class="form-control" name="direccion" placeholder="Dirección del ciudadano" value="{{ ciudadano.direccion }}">
+            </div>
+        </label>
+
+        <div class="position-relative pb-2 mb-3">
+            <h6 class="fw-bold text-dark m-0 d-flex align-items-center gap-2 fs-6">
+                <i class="bi bi-file-earmark-text text-primary fs-5"></i>
+                Datos del trámite
+            </h6>
+            <div class="position-absolute bottom-0 start-0 bg-primary rounded" style="width:56px;height:3px;margin-bottom:-1px;"></div>
+        </div>
+        <label>Tipo de trámite
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-file-earmark-text"></i></span>
+                <select class="form-select" name="tipo_tramite" required>
+                    {% for item in tipos_tramite %}
+                        <option value="{{ item }}" {% if item == tramite['tipo_tramite'] %}selected{% endif %}>{{ item }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </label>
+        <label>Área responsable
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-building"></i></span>
+                <select class="form-select" name="area" required>
+                    {% for item in areas %}
+                        <option value="{{ item }}" {% if item == tramite['area'] %}selected{% endif %}>{{ item }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </label>
+        <label>Documentos completos
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-folder-check"></i></span>
+                <select class="form-select" name="documentos_completos" required>
+                    <option value="Si" {% if tramite['documentos_completos'] == 'Si' %}selected{% endif %}>Sí</option>
+                    <option value="No" {% if tramite['documentos_completos'] == 'No' %}selected{% endif %}>No</option>
+                </select>
+            </div>
+        </label>
+        <label>Número de derivaciones
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-arrow-left-right"></i></span>
+                <input type="number" class="form-control" name="num_derivaciones" min="1" max="10" value="{{ tramite['num_derivaciones'] }}" required>
+            </div>
+        </label>
+        <label>Días transcurridos
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
+                <input type="number" class="form-control" name="dias_transcurridos" min="0" max="100" value="{{ tramite['dias_transcurridos'] }}" required>
+            </div>
+        </label>
+        <label>Carga del área
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-speedometer2"></i></span>
+                <select class="form-select" name="carga_area" required>
+                    {% for item in cargas %}
+                        <option value="{{ item }}" {% if item == tramite['carga_area'] %}selected{% endif %}>{{ item }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </label>
+
+                <div class="full">
+                        <button class="btn btn-primary w-100" type="submit">
+                                <i class="bi bi-save me-1"></i>
+                                Guardar cambios
+                        </button>
+
+                        <div class="d-flex justify-content-start align-items-center mt-4 pt-3 border-top">
+                            <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-secondary px-3">
+                                <i class="bi bi-arrow-left"></i> Volver al Listado
+                            </a>
+                        </div>
+                </div>
+
+                <!-- Eliminado: botón y modal de eliminación trasladado/omitido por uso del dropdown en el listado -->
+    </form>
+</section>
+{% endblock %}

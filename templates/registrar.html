@@ -1,0 +1,162 @@
+{% extends "layout.html" %}
+{% block content %}
+{% if resultado_prediccion %}
+    {% set riesgo_prediccion = resultado_prediccion.riesgo if resultado_prediccion is mapping else resultado_prediccion %}
+    <div class="alert alert-dismissible fade show shadow-sm {% if riesgo_prediccion == 'Alto' %}alert-danger{% elif riesgo_prediccion == 'Medio' %}alert-warning text-dark{% elif riesgo_prediccion == 'Bajo' %}alert-success{% else %}alert-info{% endif %}" role="alert">
+        <div class="d-flex align-items-start gap-2 pe-4">
+            {% if riesgo_prediccion == 'Alto' %}
+                <i class="bi bi-exclamation-octagon-fill fs-5"></i>
+            {% elif riesgo_prediccion == 'Medio' %}
+                <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+            {% elif riesgo_prediccion == 'Bajo' %}
+                <i class="bi bi-check-circle-fill fs-5"></i>
+            {% else %}
+                <i class="bi bi-info-circle-fill fs-5"></i>
+            {% endif %}
+            <div>
+                <strong>🤖 Análisis Predictivo de IA:</strong>
+                Trámite registrado con éxito. El modelo de Machine Learning ha clasificado este expediente con Prioridad
+                <strong>{{ riesgo_prediccion }}</strong>
+                debido a la carga histórica del área seleccionada.
+            </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+{% endif %}
+
+<section class="card">
+    <style>
+        .form-grid .input-group input,
+        .form-grid .input-group select {
+            margin-top: 0;
+        }
+
+        .form-grid .input-group-text {
+            min-width: 44px;
+            justify-content: center;
+            color: #0b4edb;
+            background: #eef5ff;
+            border-color: #d8e6ff;
+        }
+    </style>
+
+    <div class="position-relative pb-2 mb-4">
+        <h5 class="fw-bold text-dark m-0 d-flex align-items-center gap-2 fs-5">
+            <i class="bi bi-plus-circle text-primary fs-5"></i>
+            Registrar nuevo trámite
+        </h5>
+        <div class="position-absolute bottom-0 start-0 bg-primary rounded" style="width:56px;height:4px;margin-bottom:-1px;"></div>
+    </div>
+
+    <form method="post" class="form-grid">
+        <div class="position-relative pb-2 mb-3">
+            <h6 class="fw-bold text-dark m-0 d-flex align-items-center gap-2 fs-6">
+                <i class="bi bi-person-vcard text-primary fs-5"></i>
+                Datos del ciudadano
+            </h6>
+            <div class="position-absolute bottom-0 start-0 bg-primary rounded" style="width:56px;height:3px;margin-bottom:-1px;"></div>
+        </div>
+        <label>DNI
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-card-heading"></i></span>
+                <input type="text" class="form-control" name="dni" required maxlength="8" minlength="8" pattern="[0-9]*" inputmode="numeric" placeholder="Ej. 71234567">
+            </div>
+        </label>
+        <label>Nombres y apellidos
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                <input type="text" class="form-control" name="nombres" required placeholder="Ej. Juan Pérez Silva">
+            </div>
+        </label>
+        <label>Teléfono
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                <input type="text" class="form-control" name="telefono" placeholder="Ej. 999999999">
+            </div>
+        </label>
+        <label>Correo
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                <input type="email" class="form-control" name="correo" placeholder="ciudadano@correo.com">
+            </div>
+        </label>
+        <label class="full">Dirección
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                <input type="text" class="form-control" name="direccion" placeholder="Dirección del ciudadano">
+            </div>
+        </label>
+
+        <div class="position-relative pb-2 mb-3">
+            <h6 class="fw-bold text-dark m-0 d-flex align-items-center gap-2 fs-6">
+                <i class="bi bi-file-earmark-text text-primary fs-5"></i>
+                Datos del trámite
+            </h6>
+            <div class="position-absolute bottom-0 start-0 bg-primary rounded" style="width:56px;height:3px;margin-bottom:-1px;"></div>
+        </div>
+        <label>Tipo de trámite
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-file-earmark-text"></i></span>
+                <select class="form-select" name="tipo_tramite" required>
+                    {% for item in tipos_tramite %}
+                        <option value="{{ item }}">{{ item }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </label>
+        <label>Área responsable
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-building"></i></span>
+                <select class="form-select" name="area" required>
+                    {% for item in areas %}
+                        <option value="{{ item }}">{{ item }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </label>
+        <label>Documentos completos
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-folder-check"></i></span>
+                <select class="form-select" name="documentos_completos" required>
+                    <option value="Si">Sí</option>
+                    <option value="No">No</option>
+                </select>
+            </div>
+        </label>
+        <label>Número de derivaciones
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-arrow-left-right"></i></span>
+                <input type="number" class="form-control" name="num_derivaciones" min="1" max="10" value="1" required>
+            </div>
+        </label>
+        <label>Días transcurridos
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
+                <input type="number" class="form-control" name="dias_transcurridos" min="0" max="100" value="1" required>
+            </div>
+        </label>
+        <label>Carga del área
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-speedometer2"></i></span>
+                <select class="form-select" name="carga_area" required>
+                    {% for item in cargas %}
+                        <option value="{{ item }}">{{ item }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </label>
+
+        <div class="full">
+            <button class="btn btn-primary w-100" type="submit">
+                <i class="bi bi-check-circle me-1"></i>
+                Registrar y predecir riesgo
+            </button>
+            <div class="text-center mt-3">
+                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('index') }}">
+                    Volver al Listado
+                </a>
+            </div>
+        </div>
+    </form>
+</section>
+{% endblock %}
